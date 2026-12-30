@@ -9,13 +9,27 @@
 		</header>
 
 		<section class="hero">
-			<h1>Twelve years at sea</h1>
+			<h1>The +1037% that wasn't</h1>
 			<p class="lead">
-				29,400 whale-watching sightings across 8,455 cruises in the
-				Azores (2009–2020). Before asking how marine life changed, we
-				need to see who was out on the water each year — and where the
-				archive goes silent.
+				I mapped 12 years of whale sightings in the Azores, the map told
+				me a story, and the story was wrong. This page shows how I found
+				out and what a more honest version looks like.
 			</p>
+		</section>
+
+		<section class="chapter" id="confident-chart">
+			<div class="chapter-head">
+				<span class="chapter-num">01 · The confident chart</span>
+				<h2>Sightings up 1,037% on average?</h2>
+				<p>
+					This is the original calculation, with colour classes so
+					that declines stay visible. It compares each cell's
+					encounters per cruise in 2009–2014 and 2015–2020, and the
+					panel reports the average change. It looks complete and
+					precise.
+				</p>
+			</div>
+			<CellMapExplorer :modes="['decline']" />
 		</section>
 
 		<div v-if="error" class="status error">{{ error }}</div>
@@ -24,12 +38,8 @@
 			<!-- Card 1: Effort & yearly rates combined -->
 			<section class="chapter viz-card" id="yearly-rates">
 				<div class="chapter-head">
-					<span class="chapter-num"
-						>01 · Effort &amp; yearly rates</span
-					>
-					<h2>
-						Encounters per cruise against the cruises behind them
-					</h2>
+					<span class="chapter-num">02 · The doubt</span>
+					<h2>Who was actually out there changed</h2>
 					<p>
 						The archive did not monitor the same islands across all
 						twelve years. Placing yearly cruises behind each
@@ -49,12 +59,13 @@
 						@select:year="onSelectYear"
 					/>
 				</div>
+				<YearlyDataTable :data="mapData" />
 			</section>
 
 			<!-- Card 2: Year-by-year map -->
 			<section v-if="basemap" class="chapter viz-card" id="yearly-map">
 				<div class="chapter-head">
-					<span class="chapter-num">02 · Space and time</span>
+					<span class="chapter-num">02 · The doubt, on the map</span>
 					<h2>Watch coverage and rates shift year by year</h2>
 					<p>
 						Step through 2009–2020 on a fixed colour scale. Hover or
@@ -84,16 +95,152 @@
 			<YearlyIslandRatesChart :data="mapData" :morph-progress="morphT" />
 		</div>
 
-		<!-- Chapter 3: Continue exploring -->
+		<template v-if="mapData && steps">
+			<section class="chapter" id="diagnosis">
+				<div class="chapter-head">
+					<span class="chapter-num">03 · The diagnosis</span>
+					<h2>Two faults, and the second is the larger one</h2>
+				</div>
+				<div class="pair">
+					<div>
+						<h3>Who was recording</h3>
+						<p>
+							The map divided each cell's sightings by every
+							cruise in the archive, including cruises from
+							islands too far away to reach it. Correcting only
+							this takes the average from
+							{{ formatSignedPercent(steps.naive.value) }} to
+							{{ formatSignedPercent(steps.effort.value) }}.
+						</p>
+						<EffortShift :data="mapData" />
+					</div>
+					<div>
+						<h3>Tiny starting numbers</h3>
+						<p>
+							Going from 1 sighting to 261 is a change of more
+							than 12,000%. A few such cells pull the average far
+							from the middle: the median of the same cells is
+							{{ formatSignedPercent(steps.naiveMedian.value) }}.
+						</p>
+						<BaselineDots :data="mapData" />
+					</div>
+				</div>
+			</section>
+
+			<section class="chapter" id="fix">
+				<div class="chapter-head">
+					<span class="chapter-num">04 · The fix</span>
+					<h2>
+						The typical cell changes by
+						{{ formatSignedPercent(steps.fixed.value) }}
+					</h2>
+					<p>
+						Of {{ steps.fixed.cells }} cells with enough data,
+						{{ steps.fixed.up }} went up and
+						{{ steps.fixed.down }} went down. The price: cells
+						without a baseline drop out, and some large swings
+						remain. This does not show that whale numbers held
+						steady, only that the archive does not support a 1,037%
+						rise. The split into two halves is still arbitrary and
+						includes the 2020 COVID collapse.
+					</p>
+				</div>
+				<table class="steps">
+					<caption>
+						The same question, one correction at a time
+					</caption>
+					<thead>
+						<tr>
+							<th scope="col">Method</th>
+							<th scope="col">Cells</th>
+							<th scope="col">Change</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">
+								Original: average percent change
+							</th>
+							<td>{{ steps.naive.cells }}</td>
+							<td>
+								{{ formatSignedPercent(steps.naive.value) }}
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								Average, cruises from reaching islands only
+							</th>
+							<td>{{ steps.effort.cells }}</td>
+							<td>
+								{{ formatSignedPercent(steps.effort.value) }}
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">Original rates, median</th>
+							<td>{{ steps.naiveMedian.cells }}</td>
+							<td>
+								{{
+									formatSignedPercent(steps.naiveMedian.value)
+								}}
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								Reaching islands, minimum baseline, median log
+								ratio
+							</th>
+							<td>{{ steps.fixed.cells }}</td>
+							<td>
+								{{ formatSignedPercent(steps.fixed.value) }}
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<p class="hint">
+					Compare this map with the original in step 01.
+				</p>
+				<FixedChangeMap
+					v-if="basemap"
+					:data="mapData"
+					:basemap="basemap"
+					:lines="mapLines"
+				/>
+			</section>
+
+			<section class="chapter" id="uncertainty">
+				<div class="chapter-head">
+					<span class="chapter-num">05 · Showing uncertainty</span>
+					<h2>Design decisions</h2>
+				</div>
+				<ul class="decisions">
+					<li>
+						A cell without a usable baseline is hatched, not grey.
+						Grey would read as "no change".
+					</li>
+					<li>
+						A year without cruises stays blank or says "not
+						monitored". It is not zero.
+					</li>
+					<li>
+						Percentages are whole numbers, to avoid false precision.
+					</li>
+					<li>
+						Not used: pulling sparse cells toward an average
+						(shrinkage). It keeps more cells but adds an assumption
+						the reader cannot see.
+					</li>
+				</ul>
+			</section>
+		</template>
+
 		<section class="chapter next-chapter" id="continue">
 			<div class="chapter-head">
-				<span class="chapter-num">03 · Continue exploring</span>
-				<h2>Gaps and other lenses on the same archive</h2>
+				<span class="chapter-num">06 · What's next</span>
+				<h2>Filling the gaps</h2>
 				<p>
-					Opportunistic sightings leave unmonitored island-years and
-					sparse cells. Explore how gap-filling methods handle missing
-					data, or view the archive from the observer's, outsider's,
-					and animal's perspectives.
+					Leaving gaps empty is one choice. The next chapter will
+					compare ways of filling them; it is not built yet. The three
+					earlier views of the archive are still available.
 				</p>
 			</div>
 			<div class="next-actions">
@@ -127,21 +274,32 @@
 </template>
 
 <script setup lang="ts">
-// Main entry page: yearly exploration of the MONICET archive (2009–2020).
+// Main entry page: the story "The +1037% that wasn't" in six steps. Step 02:
 // On wide displays (≥ 1100px) both visualizations sit side-by-side as linked
 // cards; on stacked displays scrolling shrinks Visualization 1 into the map's
 // inset preview card.
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
+import BaselineDots from "@/components/directions/story/BaselineDots.vue";
+import EffortShift from "@/components/directions/story/EffortShift.vue";
+import FixedChangeMap from "@/components/directions/story/FixedChangeMap.vue";
+import YearlyDataTable from "@/components/directions/story/YearlyDataTable.vue";
+import CellMapExplorer from "@/components/shared-ui/CellMapExplorer.vue";
 import YearlyIslandRatesChart from "@/components/directions/story/YearlyIslandRatesChart.vue";
 import YearlyMapExplorer from "@/components/directions/story/YearlyMapExplorer.vue";
+import { changeSteps } from "@/data/selectors";
 import { useMonicetData } from "@/data/useMonicetData";
+import { formatSignedPercent } from "@/lib/format";
 import { href, ROUTES } from "@/routes";
 
 const SIDE_BY_SIDE_MIN_WIDTH = 1100;
 
 const { mapData, basemap, mapLines, error, load, loadMapLines } =
 	useMonicetData();
+
+const steps = computed(() =>
+	mapData.value ? changeSteps(mapData.value.gridCells) : null
+);
 
 const originRef = ref<HTMLElement | null>(null);
 const mapExplorerRef = ref<InstanceType<typeof YearlyMapExplorer> | null>(null);
@@ -321,7 +479,7 @@ onBeforeUnmount(() => {
 
 .viz-grid {
 	display: grid;
-	grid-template-columns: 1fr;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 3.5rem;
 	margin-bottom: 4rem;
 }
@@ -407,6 +565,56 @@ onBeforeUnmount(() => {
 	z-index: 20;
 	pointer-events: none;
 	will-change: transform, width, height;
+}
+
+.pair {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+	gap: 2rem;
+
+	> * {
+		min-width: 0;
+	}
+
+	h3 {
+		font-size: 1.05rem;
+		color: $text-primary;
+	}
+
+	p {
+		font-size: 0.9rem;
+		line-height: 1.6;
+		color: $text-secondary;
+	}
+}
+
+.steps {
+	width: 100%;
+	max-width: 680px;
+	border-collapse: collapse;
+	font-size: 0.9rem;
+	margin-bottom: 1.5rem;
+
+	caption {
+		caption-side: top;
+		text-align: left;
+		font-weight: 600;
+	}
+
+	th,
+	td {
+		text-align: left;
+		padding: 0.4rem 0.5rem;
+		border-bottom: 1px solid $border;
+	}
+}
+
+.decisions,
+.hint {
+	max-width: 680px;
+	line-height: 1.6;
+	font-size: 0.9rem;
+	color: $text-secondary;
 }
 
 .next-chapter {

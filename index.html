@@ -3,10 +3,16 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>MONICET: Three Ways of Looking</title>
+		<title>The +1037% that wasn't · MONICET</title>
 		<meta
 			name="description"
-			content="Three interactive D3 maps of the MONICET whale-watching archive (Azores, 2009–2020): data reliability, species territories and survey coverage."
+			content="Maps and charts of whale, dolphin and turtle encounters recorded on Azores whale-watching trips, 2009–2020, and of the gaps in that record. Not population estimates."
+		/>
+		<link
+			rel="alternate"
+			type="application/json"
+			href="/data/monicet-map-data.json"
+			title="App data with source, units and missing-value rules"
 		/>
 		<link rel="icon" type="image/svg+xml" href="/preview.svg" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,6 +24,21 @@
 	</head>
 	<body>
 		<div id="app"></div>
+		<noscript>
+			<main>
+				<h1>MONICET: whale watching in the Azores, 2009–2020</h1>
+				<p>
+					The charts need JavaScript. Counts are encounters recorded
+					on whale-watching trips, not animals or population
+					estimates, and "not recorded" does not mean zero.
+				</p>
+				<p>
+					<a href="./llms.txt">Text summary</a> ·
+					<a href="./data/monicet-map-data.json">Data (JSON)</a> ·
+					<a href="https://doi.org/10.14284/599">Source dataset</a>
+				</p>
+			</main>
+		</noscript>
 		<script type="module" src="/src/main.ts"></script>
 	</body>
 </html>

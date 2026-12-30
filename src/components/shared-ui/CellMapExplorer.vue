@@ -51,6 +51,7 @@
 				<div class="legend-shell">
 					<div class="legend-title">{{ copy.legendTitle }}</div>
 					<div ref="legendContainer" class="legend-container"></div>
+					<ChangeKey v-if="mode === 'decline'" />
 					<MapMissingKey :items="missingKeyItems" />
 				</div>
 				<div ref="tooltipRef" class="tooltip"></div>
@@ -70,9 +71,9 @@
 						<strong>{{ averageDeclineLabel }}</strong>
 					</div>
 
-					<h4>Strongest declines</h4>
+					<h4>Strongest changes</h4>
 					<ul class="insight-list">
-						<li v-for="cell in topDeclines" :key="cell.id">
+						<li v-for="cell in topChanges" :key="cell.id">
 							<span>{{ cell.label }}</span>
 							<strong>{{ cell.change }}</strong>
 						</li>
@@ -164,6 +165,8 @@
 </template>
 
 <script setup lang="ts">
+import ChangeKey from "@/components/shared-ui/ChangeKey.vue";
+import { changeColor } from "@/lib/changeClasses";
 // Grid-cell map with switchable insight modes on a clean wireframe coastline.
 // - The External: species, seasonality, boats
 // - Story & Filling the Gaps: decline (the original naive change map)
@@ -193,13 +196,10 @@ import {
 	speciesHotspots,
 	speciesOptions,
 	topCruiseCells,
-	topDecliningCells,
+	topChangedCells,
 } from "@/data/selectors";
 import { useMonicetData } from "@/data/useMonicetData";
 import {
-	CHART_DIVERGING_NEGATIVE,
-	CHART_DIVERGING_NEUTRAL,
-	CHART_DIVERGING_POSITIVE,
 	CHART_NO_VALUE_HATCH,
 	CHART_NONE_RECORDED,
 	CHART_SEQUENTIAL_TEAL,
@@ -376,8 +376,8 @@ const averageDeclineLabel = computed(() =>
 	formatSignedPercent(averageDecline(cells.value))
 );
 
-const topDeclines = computed(() =>
-	topDecliningCells(cells.value).map((cell) => ({
+const topChanges = computed(() =>
+	topChangedCells(cells.value).map((cell) => ({
 		id: cell.id,
 		label: formatCellLabel(cell),
 		change: formatSignedPercent(cell.declinePct),
@@ -512,38 +512,16 @@ function rateEncoding(
 	};
 }
 
-function declineEncoding(visibleCells: MonicetGridCell[]): Encoding {
-	const values = visibleCells
-		.map((cell) => cell.declinePct)
-		.filter((v): v is number => v !== null && Number.isFinite(v));
-	const maxAbs = Math.max(5, d3.max(values.map(Math.abs)) ?? 5);
-
-	const scale = d3
-		.scaleDiverging(
-			d3.piecewise(d3.interpolateRgb, [
-				CHART_DIVERGING_NEGATIVE,
-				CHART_DIVERGING_NEUTRAL,
-				CHART_DIVERGING_POSITIVE,
-			])
-		)
-		.domain([-maxAbs, 0, maxAbs]);
-
-	if (legendContainer.value) {
-		renderGradientLegend(
-			legendContainer.value,
-			`${svgIdPrefix}-legend-${mode.value}`,
-			(t) => scale(-maxAbs + t * maxAbs * 2),
-			{
-				left: `-${maxAbs.toFixed(0)}%`,
-				center: "0%",
-				right: `+${maxAbs.toFixed(0)}%`,
-			}
-		);
-	}
+// The legend for this mode is <ChangeKey>, so the gradient one is cleared.
+function declineEncoding(): Encoding {
+	legendContainer.value?.replaceChildren();
 
 	return {
 		value: (cell) => cell.declinePct,
-		color: (v) => (v === null ? (base?.noValueFill ?? "none") : scale(v)),
+		color: (v) =>
+			v === null
+				? (base?.noValueFill ?? "none")
+				: changeColor(1 + v / 100),
 	};
 }
 
@@ -647,7 +625,7 @@ function renderDataLayer() {
 
 	const encoding =
 		mode.value === "decline"
-			? declineEncoding(visibleCells)
+			? declineEncoding()
 			: rateEncoding(visibleCells, cellRateFor);
 
 	const cellPath = base.cellPath;

@@ -22,6 +22,7 @@ Key definitions:
 
 | Field                          | Meaning                                                                |
 | ------------------------------ | ---------------------------------------------------------------------- |
+| `contract`                     | source, licence, time zone, units, missing-value rules, limitations    |
 | `totalSampleEvents`            | sighting events with a valid date and position                         |
 | `totalCruiseEvents`            | rows with `type = "cruise"`                                            |
 | `totalOccurrenceRows`          | all rows in `occurrence.txt`                                           |

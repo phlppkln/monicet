@@ -95,10 +95,16 @@ export function islandCruiseShares(
 	}));
 }
 
-/** Reliable cells sorted from strongest decline upwards. */
-export function topDecliningCells(cells: MonicetGridCell[], limit = 6) {
+/**
+ * Reliable cells with the largest change in either direction. Size is judged
+ * as a ratio, so halving and doubling count the same; ranking by percent
+ * would put any rise above 100% ahead of every possible decline.
+ */
+export function topChangedCells(cells: MonicetGridCell[], limit = 6) {
+	const size = (c: MonicetGridCell) =>
+		Math.abs(Math.log2(1 + (c.declinePct as number) / 100));
 	return reliableDeclineCells(cells)
-		.sort((a, b) => (a.declinePct ?? 0) - (b.declinePct ?? 0))
+		.sort((a, b) => size(b) - size(a))
 		.slice(0, limit);
 }
 
@@ -413,5 +419,51 @@ export function yearlyCellRate(
 		cruises,
 		rate:
 			cruises >= minCruises && cruises > 0 ? encounters / cruises : null,
+	};
+}
+
+// ─── Story: from the confident figure to the honest one ─────────────────────
+
+function mean(values: number[]) {
+	return values.length
+		? values.reduce((sum, v) => sum + v, 0) / values.length
+		: null;
+}
+
+function median(values: number[]) {
+	if (!values.length) return null;
+	const sorted = [...values].sort((a, b) => a - b);
+	const mid = Math.floor(sorted.length / 2);
+	return sorted.length % 2
+		? sorted[mid]
+		: (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/**
+ * The headline "average change" recomputed one correction at a time, so that
+ * each correction's effect can be read on its own. All values are percent.
+ */
+export function changeSteps(cells: MonicetGridCell[]) {
+	const naive = reliableDeclineCells(cells);
+	const naivePct = naive.map((c) => c.declinePct as number);
+	const effortPct = naive.flatMap((c) =>
+		c.reachEarlyRate && c.reachLateRate !== null
+			? [(c.reachLateRate / c.reachEarlyRate - 1) * 100]
+			: []
+	);
+	const ratios = fixedChangeCells(cells).map(
+		(c) => c.changeLog2Ratio as number
+	);
+	const typical = median(ratios);
+	return {
+		naive: { value: mean(naivePct), cells: naivePct.length },
+		effort: { value: mean(effortPct), cells: effortPct.length },
+		naiveMedian: { value: median(naivePct), cells: naivePct.length },
+		fixed: {
+			value: typical === null ? null : (2 ** typical - 1) * 100,
+			cells: ratios.length,
+			up: ratios.filter((r) => r > 0).length,
+			down: ratios.filter((r) => r < 0).length,
+		},
 	};
 }

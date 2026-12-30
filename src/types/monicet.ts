@@ -80,8 +80,23 @@ export interface MonicetSpeciesSummary {
 	monthlyWithCalf: number[];
 }
 
+/** Built by scripts/lib/data-contract.ts. */
+export interface MonicetDataContract {
+	source: {
+		title: string;
+		datasetDoi: string;
+		paperDoi: string;
+		licence: string;
+	};
+	timeZone: string;
+	units: Record<string, string>;
+	missingValues: Record<string, string>;
+	limitations: string[];
+}
+
 export interface MonicetMapMeta {
 	source: string;
+	contract: MonicetDataContract;
 	generatedAt: string;
 	binSizeDegrees: number;
 	totalSampleEvents: number;
