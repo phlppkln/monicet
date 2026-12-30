@@ -9,7 +9,8 @@ it. Keep tool-specific content out of this file.
 An information-visualisation study of the **MONICET** whale-watching archive
 (Azores, 2009–2020), split into two independent **directions**
 (sub-projects). Each has its own goal and its own view, both reached from a
-landing page:
+landing page. The landing route (`#/`) is the story page,
+`views/StoryView.vue`, with its components in `components/directions/story/`:
 
 | Direction                 | Route                     | Goal                                                                                                                                                                                                                                           |
 | ------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -84,7 +85,8 @@ src/
   router.ts                    hash router: route → view
   routes.ts                    route paths + href() (no imports, safe to use anywhere)
   views/                       one view per page; views hold page copy
-    LandingView.vue            title, intro, one button per direction
+    StoryView.vue              landing route: the story "The +1037% that wasn't" in six steps
+    LandingView.vue            former landing page, no longer routed
     ThreeWaysOfLookingView.vue intro, comparison cards, the three visualisations, footer
     FillingTheGapsView.vue     title, subtitle, the decline map (dataset to fill)
   components/
@@ -183,6 +185,9 @@ on something:
   collection method, archive structure, author-stated limitations.
 - [`docs/data-dictionary.md`](docs/data-dictionary.md) — every field of the
   app JSON and how it is computed.
+- `scripts/lib/data-contract.ts` — source, units and missing-value rules,
+  published as `meta.contract`. `public/llms.txt` says the same in prose;
+  change them together.
 - [`docs/data-profile.md`](docs/data-profile.md) — generated coverage and gap
   tables.
 - [`docs/basemaps.md`](docs/basemaps.md) — tile basemaps (satellite, terrain, …) under the D3 maps: how, sources, licences.

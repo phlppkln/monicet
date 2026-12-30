@@ -31,6 +31,7 @@ import {
 	parseWktPoints,
 	type LonLat,
 } from "./lib/cruise-reach.ts";
+import { DATA_CONTRACT } from "./lib/data-contract.ts";
 import { MONTH_LABELS } from "../src/lib/format.ts";
 import {
 	computeSpeciesCertainty,
@@ -588,6 +589,7 @@ export function buildData(
 	return {
 		meta: {
 			source: "MONICET Darwin Core Archive",
+			contract: DATA_CONTRACT,
 			generatedAt: new Date().toISOString(),
 			binSizeDegrees: BIN_SIZE_DEGREES,
 			totalSampleEvents: sampleEvents.size,
@@ -629,7 +631,7 @@ export function buildData(
 			},
 			caveats: [
 				"Decline is computed as encounter-rate trend, not direct population decline.",
-				"Rates are normalized by total cruises per year/month from MONICET event records.",
+				"Rates are encounters per cruise. Which cruises form the denominator differs by field; see docs/data-dictionary.md.",
 				"Only species-rank records are included for map insights.",
 			],
 		},

@@ -186,11 +186,9 @@ else needing positions should do the same.
 
 ## 2. Visual encoding
 
-### V-1 The decline color scale is dominated by outliers [verified]
+### ~~V-1 The decline color scale is dominated by outliers~~ [fixed]
 
-The diverging domain is ±max(|declinePct|). With the D-1/D-2 outliers almost
-every cell maps to near-gray. Clamp to a percentile, use a log ratio, or use
-binned classes.
+Fixed: both change maps use six fixed classes (`src/lib/changeClasses.ts`).
 
 ### ~~V-2 Gray means both "no change" and "no value"~~ [fixed]
 

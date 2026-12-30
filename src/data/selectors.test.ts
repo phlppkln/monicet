@@ -22,7 +22,7 @@ import {
 	monthlyRates,
 	speciesCellCountsFor,
 	topCruiseCells,
-	topDecliningCells,
+	topChangedCells,
 	yearlyCellRate,
 	yearlyIslandRates,
 	yearlyRates,
@@ -119,13 +119,14 @@ test("islandCruiseShares computes cruise shares for a period", () => {
 	assert.equal(shares[2].share, 0);
 });
 
-test("topDecliningCells sorts strongest decline first and limits", () => {
-	const cells = [5, -30, -10, 20].map((d, i) =>
+test("topChangedCells ranks by ratio size, in either direction", () => {
+	// +60% is 1.6x, -50% is 2x: the fall is the bigger change.
+	const cells = [5, -50, 60, 300].map((d, i) =>
 		cell({ id: String(i), isReliable: true, declinePct: d })
 	);
 	assert.deepEqual(
-		topDecliningCells(cells, 2).map((c) => c.declinePct),
-		[-30, -10]
+		topChangedCells(cells, 3).map((c) => c.declinePct),
+		[300, -50, 60]
 	);
 });
 

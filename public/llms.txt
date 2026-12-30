@@ -1,0 +1,36 @@
+# MONICET: whale, dolphin and turtle encounters around the Azores, 2009-2020
+
+> Interactive maps and charts of a whale-watching archive. They show what was
+> recorded and how uneven the recording was. They do not estimate populations.
+
+## Before quoting a number
+
+- Counts are encounters: one (sighting event, species) pair, not animals.
+- A rate is encounters per whale-watching cruise, not abundance.
+- Not recorded is not zero. An empty cell or an island-year without cruises
+  means unknown. `null` means the value cannot be computed.
+- Which islands and companies contributed changed over the years, so totals
+  across islands cannot be compared year on year.
+- Times are Azores local time without an offset.
+
+## Data
+
+- [App data (JSON)](data/monicet-map-data.json): start with `meta.contract`
+  (source, licence, units, missing-value rules, limitations).
+- [Dataset](https://doi.org/10.14284/599)
+- [Data paper](https://doi.org/10.3897/BDJ.11.e106991)
+
+## Pages
+
+- [The +1037% that wasn't](./): why the first change map overstated a rise in
+  sightings, and the corrected version. The +1037% is an average dominated by
+  cells with very few early sightings; do not quote it as a finding.
+- [Three Ways of Looking](./#/three-ways-of-looking): the same archive from
+  the observer's, an outsider's and the animal's view.
+- [Filling the Gaps](./#/filling-the-gaps): shows the change map only. The
+  gap-filling methods are not built yet.
+
+## Source code
+
+- [Repository](https://github.com/phlppkln/monicet): see README.md,
+  AGENTS.md, docs/data-dictionary.md and ISSUES.md.
